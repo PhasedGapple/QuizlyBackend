@@ -12,7 +12,7 @@ int main()
 
     if (!reposf.is_open()) {
         std::cout << "extras/repos.json not found - closing server.";
-        return;
+        return 1;
     }
 
     std::string repos(
@@ -60,4 +60,10 @@ int main()
 
         res.set_content(jrepo.dump(), "application/json");
         });
+
+    http.listen("0.0.0.0", 8080);
+
+    std::cout << "Running server on 0.0.0.0:8080\n";
+
+    return 1;
 }
