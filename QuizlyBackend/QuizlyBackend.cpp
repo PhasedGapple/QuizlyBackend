@@ -137,7 +137,7 @@ int main()
         res.set_content(code, "text/plain");
         });
 
-    http.Post("/api/v1/quizzes/join", [jrepos, &multiplayer](const httplib::Request& req, httplib::Response& res) {
+    http.Post("/api/v1/quizzes/join", [&multiplayer](const httplib::Request& req, httplib::Response& res) {
         json request         = json::parse(req.body);
 
         if (multiplayer.find(request["code"].get<std::string>()) == multiplayer.end()) // this also takes care of the body not including code because it will just return null, which isnt in multiplayer
@@ -168,6 +168,24 @@ int main()
         multiplayer[request["code"].get<std::string>()] = state;
 
         res.set_content(authnum, "text/plain");
+        });
+    
+    http.Get("/api/v1/quizzes/getMembers", [&multiplayer](const httplib::Request& req, httplib::Response& res) {
+        std::string code = req.get_param_value("code");
+
+        if (multiplayer.find(code) == multiplayer.end()) // this also takes care of the body not including code because it will just return null, which isnt in multiplayer
+        {
+            res.status = 404;
+            res.set_content("Match not found", "text/plain");
+        }
+
+        json data = json::array();
+
+        for (const auto& [name, avatar] : multiplayer[code].skins) {
+            data.push_back(name);
+        }
+
+        res.set_content(data.dump(), "application/json");
         });
 
     http.listen("0.0.0.0", 8080);
