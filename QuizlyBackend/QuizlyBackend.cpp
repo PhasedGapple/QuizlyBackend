@@ -1,6 +1,9 @@
 #include <iostream>
 #include <nlohmann/json.hpp>
 #include <httplib.h>
+#include <random>
+#include <iomanip>
+#include <map>
 
 using json = nlohmann::json;
 
@@ -59,6 +62,36 @@ int main()
         json jrepo = jrepos[name];
 
         res.set_content(jrepo.dump(), "application/json");
+        });
+
+
+    http.Post("/api/v1/quizzes/start", [jrepos](const httplib::Request& req, httplib::Response& res) {
+        json request = json::parse(req.body);
+
+        if (!request.contains("name") || !request["name"].is_string()) {
+            res.status = 400;
+            res.set_content(R"({"error":"Missing or invalid name"})", "application/json");
+            return;
+        }
+
+        std::string name = request["name"];
+
+        if (!jrepos.contains(name)) {
+            res.status = 404;
+            res.set_content(R"({"error":"Quiz not found"})", "application/json");
+            return;
+        }
+
+        json jrepo = jrepos[name];
+
+
+        std::random_device rd;
+        std::mt19937 gen(rd());
+        std::uniform_int_distribution<> dis(0, 999999);
+
+        std::string code = std::to_string(dis(gen));
+        code.insert(0, 6 - code.length(), '0');
+        
         });
 
     http.listen("0.0.0.0", 8080);
