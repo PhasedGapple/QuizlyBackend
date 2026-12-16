@@ -3,12 +3,38 @@
 #include <httplib.h>
 #include <random>
 #include <iomanip>
-#include <map>
+#include <unordered_map>
+#include <vector>
 
 using json = nlohmann::json;
 
+class Avatars {
+public:
+    std::string hat;
+    std::string headshape;
+    std::string facecosmetic;
+    std::string color;
+    std::string item;
+};
+
+class MultiplayerState {
+public:
+    std::string                                  Quiz;
+    bool                                         gameStarted = false;
+    int                                          currentQuestion = 0;
+    std::unordered_map<std::string, std::string> userAuth;
+    std::unordered_map<std::string, Avatars>     skins;
+    std::vector<std::pair<std::string, int>>     leaderboard;
+    bool                                         inQuestion;
+    int                                          secondsLeft;
+    int                                          timePerQuestion;
+};
+
+
 int main()
 {
+    std::unordered_map<std::string, MultiplayerState> multiplayer;
+    
     httplib::Server http;
 
     std::ifstream reposf("extras/repos.json");
@@ -65,7 +91,7 @@ int main()
         });
 
 
-    http.Post("/api/v1/quizzes/start", [jrepos](const httplib::Request& req, httplib::Response& res) {
+    http.Post("/api/v1/quizzes/host", [jrepos, &multiplayer](const httplib::Request& req, httplib::Response& res) {
         json request = json::parse(req.body);
 
         if (!request.contains("name") || !request["name"].is_string()) {
@@ -92,6 +118,33 @@ int main()
         std::string code = std::to_string(dis(gen));
         code.insert(0, 6 - code.length(), '0');
         
+        MultiplayerState state = MultiplayerState();
+        state.Quiz = name;
+        state.timePerQuestion = request["tpq"].get<int>();
+
+        multiplayer[code] = state;
+        
+        res.set_content(code, "text/plain");
+        });
+
+    http.Post("/api/v1/quizzes/join", [jrepos, &multiplayer](const httplib::Request& req, httplib::Response& res) {
+        json request         = json::parse(req.body);
+
+        if (multiplayer.find(request["code"].get<std::string>()) == multiplayer.end()) // this also takes care of the body not including code because it will just return null, which isnt in multiplayer
+        {
+            res.status = 404;
+            res.set_content("Match not found", "text/plain");
+        }
+
+        std::string username = request["username"].get<std::string>();
+        
+        Avatars skin         = Avatars();
+        skin.hat             = request["hat"].get<std::string>();
+        skin.headshape       = request["headshape"].get<std::string>();
+        skin.facecosmetic    = request["face"].get<std::string>();
+        skin.color           = request["color"].get<std::string>();
+        skin.item            = request["item"].get<std::string>();
+
         });
 
     http.listen("0.0.0.0", 8080);
