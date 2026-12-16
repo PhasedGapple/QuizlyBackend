@@ -30,6 +30,16 @@ public:
     int                                          timePerQuestion;
 };
 
+MultiplayerState addUser(MultiplayerState state, Avatars avatar, std::string authkey, std::string username)
+{
+    state.userAuth[authkey] = username;
+    state.skins[username]   = avatar;
+
+    state.leaderboard.push_back({ username, 0 });
+
+    return state;
+}
+
 
 int main()
 {
@@ -138,13 +148,26 @@ int main()
 
         std::string username = request["username"].get<std::string>();
         
-        Avatars skin         = Avatars();
-        skin.hat             = request["hat"].get<std::string>();
-        skin.headshape       = request["headshape"].get<std::string>();
-        skin.facecosmetic    = request["face"].get<std::string>();
-        skin.color           = request["color"].get<std::string>();
-        skin.item            = request["item"].get<std::string>();
+        Avatars skin           = Avatars();
+        skin.hat               = request["hat"].get<std::string>();
+        skin.headshape         = request["headshape"].get<std::string>();
+        skin.facecosmetic      = request["face"].get<std::string>();
+        skin.color             = request["color"].get<std::string>();
+        skin.item              = request["item"].get<std::string>();
 
+        MultiplayerState state = multiplayer[request["code"].get<std::string>()];
+
+        std::random_device rd;
+        std::mt19937 gen(rd());
+        std::uniform_int_distribution<> dis(0, 999999999);
+
+        std::string authnum = std::to_string(dis(gen)); // authnum authenticates for the match-user to make sure no one pretends that he/she (or it) is the user
+
+        state = addUser(state, skin, authnum, username);
+
+        multiplayer[request["code"].get<std::string>()] = state;
+
+        res.set_content(authnum, "text/plain");
         });
 
     http.listen("0.0.0.0", 8080);

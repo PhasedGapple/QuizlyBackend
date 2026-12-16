@@ -3,5 +3,5 @@
     <Platform Name="x64" />
     <Platform Name="x86" />
   </Configurations>
-  <Project Path="QuizlyBackend/QuizlyBackend.vcxproj" />
+  <Project Path="QuizlyBackend/QuizlyBackend.vcxproj" Id="dd823718-5103-4eed-9a0f-fe95c0b94c07" />
 </Solution>
