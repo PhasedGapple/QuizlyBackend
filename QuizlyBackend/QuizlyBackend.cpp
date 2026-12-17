@@ -6,6 +6,7 @@
 #include <unordered_map>
 #include <vector>
 #include <algorithm>
+#include <thread>
 
 using json = nlohmann::json;
 
@@ -28,7 +29,11 @@ public:
     std::vector<std::pair<std::string, int>>     leaderboard;
     bool                                         inQuestion;
     int                                          secondsLeft;
-    int                                          timePerQuestion;
+    int                                          timePerQuestion = 20;
+    std::unordered_map<std::string, bool>        voted;
+    std::string                                  question;
+    json                                         answers;
+    int                                          correctAnswer;
 };
 
 MultiplayerState addUser(MultiplayerState state, Avatars avatar, std::string authkey, std::string username)
@@ -39,6 +44,12 @@ MultiplayerState addUser(MultiplayerState state, Avatars avatar, std::string aut
     state.leaderboard.push_back({ username, 0 });
 
     return state;
+}
+
+
+void roundworker(MultiplayerState& state)
+{
+
 }
 
 
@@ -145,6 +156,7 @@ int main()
         {
             res.status = 404;
             res.set_content("Match not found", "text/plain");
+            return;
         }
 
         std::string username = request["username"].get<std::string>();
@@ -178,6 +190,7 @@ int main()
         {
             res.status = 404;
             res.set_content("Match not found", "text/plain");
+            return;
         }
 
         json data = json::array();
@@ -197,6 +210,7 @@ int main()
         {
             res.status = 404;
             res.set_content("Match not found", "text/plain");
+            return;
         }
 
         json stat;
@@ -234,6 +248,7 @@ int main()
         {
             res.status = 404;
             res.set_content("Match not found", "text/plain");
+            return;
         }
 
         MultiplayerState stats = multiplayer[code];
@@ -254,6 +269,53 @@ int main()
         }
 
         res.set_content(top.dump(), "application/json");
+        });
+
+    http.Get("/api/v1/quizzes/vote", [&multiplayer](const httplib::Request& req, httplib::Response& res) {
+        std::string code = req.get_param_value("code");
+        std::string authkey = req.get_param_value("authkey");
+        std::string selection = req.get_param_value("selection");
+
+        if (multiplayer.find(code) == multiplayer.end())
+        {
+            res.status = 404;
+            res.set_content("Match not found", "text/plain");
+            return;
+        }
+
+        MultiplayerState stats = multiplayer[code];
+        std::vector<std::pair<std::string, int>> leaderboard = stats.leaderboard;
+        std::string username   = stats.userAuth[authkey];
+        int vote               = std::stoi(selection);
+        
+        if (stats.voted[username])
+        {
+            res.status = 409;
+            res.set_content("Player already voted", "text/plain");
+            return;
+        }
+
+        auto it = std::find_if(leaderboard.begin(), leaderboard.end(),
+            [&](const auto& p) { return p.first == username; });
+
+        if (it != leaderboard.end()) {
+            int points = it->second;
+        }
+
+        stats.voted[username] = true;
+        if (vote == stats.correctAnswer)
+        {
+            for (auto& player : leaderboard) {
+                if (player.first == username) {
+                    player.second += 1;
+                    break;
+                }
+            }
+
+            res.set_content("correct", "text/plain");
+        }
+        else
+            res.set_content("wrong", "text/plain");
         });
 
     http.listen("0.0.0.0", 8080);
