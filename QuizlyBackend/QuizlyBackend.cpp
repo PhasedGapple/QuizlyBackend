@@ -188,6 +188,46 @@ int main()
         res.set_content(data.dump(), "application/json");
         });
 
+    http.Get("/api/v1/quizzes/plrstats", [&multiplayer](const httplib::Request& req, httplib::Response& res) {
+        std::string code       = req.get_param_value("code");
+        std::string authkey    = req.get_param_value("authkey");
+
+        if (multiplayer.find(code) == multiplayer.end())
+        {
+            res.status = 404;
+            res.set_content("Match not found", "text/plain");
+        }
+
+        json stat;
+
+        MultiplayerState stats                               = multiplayer[code];
+        std::string username                                 = stats.userAuth[authkey];
+        std::string round                                    = std::to_string(stats.currentQuestion);
+        std::string seconds                                  = std::to_string(stats.secondsLeft);
+        std::vector<std::pair<std::string, int>> leaderboard = stats.leaderboard;
+        std::string points;
+
+        auto it = std::find_if(
+            leaderboard.begin(),
+            leaderboard.end(),
+            [&](const auto& entry) {
+                return entry.first == username;
+            }
+        );
+
+        if (it         != leaderboard.end()) {
+            points      = it->second;
+        }
+
+        stat["round"]   = round;
+        stat["seconds"] = seconds;
+        stat["points"]  = points;
+
+        res.set_content(stat.dump(), "application/json");
+        });
+
+
+
     http.listen("0.0.0.0", 8080);
 
     std::cout << "Running server on 0.0.0.0:8080\n";
