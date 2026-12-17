@@ -7,6 +7,8 @@
 #include <vector>
 #include <algorithm>
 #include <thread>
+#include <functional>
+
 
 using json = nlohmann::json;
 
@@ -34,6 +36,7 @@ public:
     std::string                                  question;
     json                                         answers;
     int                                          correctAnswer;
+    int                                          rounds;
 };
 
 MultiplayerState addUser(MultiplayerState state, Avatars avatar, std::string authkey, std::string username)
@@ -47,9 +50,39 @@ MultiplayerState addUser(MultiplayerState state, Avatars avatar, std::string aut
 }
 
 
-void roundworker(MultiplayerState& state)
+void roundworker(std::unordered_map<std::string, MultiplayerState>& multiplayer, std::string code)
 {
+    int times = 1;
+    std::ifstream reposf("extras/repos.json"); // no need to check for !isOpen, just a waste of nanoseconds since the application wouldnt run without it opening and while the app is open it wont magically dissapear (i think)
+    std::string repos(
+        (std::istreambuf_iterator<char>(reposf)),
+        std::istreambuf_iterator<char>()
+    );
+    json jrepos = json::parse(repos);
 
+    while (true)
+    {
+        std::this_thread::sleep_for(std::chrono::seconds(1));
+        times = times + 1;
+        if (times == 30000)
+            return; // can't have dead sessions waste my precious threads
+
+        if (multiplayer[code].gameStarted)
+            break;
+    }
+
+    for (int i = 0; i > multiplayer[code].rounds; i++) // basically a loop of all rounds
+    {
+        for (int i = 0; i > multiplayer[code].timePerQuestion; i++)
+        {
+            std::this_thread::sleep_for(std::chrono::seconds(1));
+            multiplayer[code].secondsLeft = i - multiplayer[code].timePerQuestion;
+        }
+
+        std::this_thread::sleep_for(std::chrono::seconds(6)); // leaderboard will be displayed - that part is handled by the main thread.
+    }
+
+    // honestly, this thread is only used for counting and resetting lol
 }
 
 
@@ -145,7 +178,11 @@ int main()
         state.timePerQuestion = request["tpq"].get<int>();
 
         multiplayer[code] = state;
+        std::thread t(roundworker, &multiplayer, code);
         
+        t.join();
+
+
         res.set_content(code, "text/plain");
         });
 
