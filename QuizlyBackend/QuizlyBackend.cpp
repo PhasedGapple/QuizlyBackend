@@ -5,6 +5,7 @@
 #include <iomanip>
 #include <unordered_map>
 #include <vector>
+#include <algorithm>
 
 using json = nlohmann::json;
 
@@ -226,7 +227,34 @@ int main()
         res.set_content(stat.dump(), "application/json");
         });
 
+    http.Get("/api/v1/quizzes/leaderboard", [&multiplayer](const httplib::Request& req, httplib::Response& res) {
+        std::string code = req.get_param_value("code");
 
+        if (multiplayer.find(code) == multiplayer.end())
+        {
+            res.status = 404;
+            res.set_content("Match not found", "text/plain");
+        }
+
+        MultiplayerState stats = multiplayer[code];
+        std::vector<std::pair<std::string, int>> leaderboard = stats.leaderboard;
+
+        std::sort(leaderboard.begin(), leaderboard.end(),
+            [](const auto& a, const auto& b) {
+                return a.second > b.second;
+            });
+
+
+        json top = json::array();
+        for (int i = 0; i < std::min(5, (int)leaderboard.size()); i++) {
+            top.push_back({
+                { "username", leaderboard[i].first },
+                { "points", leaderboard[i].second }
+                });
+        }
+
+        res.set_content(top.dump(), "application/json");
+        });
 
     http.listen("0.0.0.0", 8080);
 
