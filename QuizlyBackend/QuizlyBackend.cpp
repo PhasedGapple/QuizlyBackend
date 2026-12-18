@@ -178,7 +178,7 @@ int main()
         state.timePerQuestion = request["tpq"].get<int>();
 
         multiplayer[code] = state;
-        std::thread t(roundworker, &multiplayer, code);
+        std::thread t(roundworker, std::ref(multiplayer), code);
         
         t.join();
 
