@@ -37,6 +37,7 @@ public:
     json                                         answers;
     int                                          correctAnswer;
     int                                          rounds;
+    std::string                                  host = "";
 };
 
 MultiplayerState addUser(MultiplayerState state, Avatars avatar, std::string authkey, std::string username)
@@ -177,11 +178,6 @@ int main()
         state.Quiz = name;
         state.timePerQuestion = request["tpq"].get<int>();
 
-        multiplayer[code] = state;
-        std::thread t(roundworker, std::ref(multiplayer), code);
-        
-        t.join();
-
 
         res.set_content(code, "text/plain");
         });
@@ -214,6 +210,9 @@ int main()
         std::string authnum = std::to_string(dis(gen)); // authnum authenticates for the match-user to make sure no one pretends that he/she (or it) is the user
 
         state = addUser(state, skin, authnum, username);
+
+        if (state.host.empty())
+            state.host = username;
 
         multiplayer[request["code"].get<std::string>()] = state;
 
@@ -354,6 +353,37 @@ int main()
         else
             res.set_content("wrong", "text/plain");
         });
+
+    http.Post("/api/v1/quizzes/start", [jrepos, &multiplayer](const httplib::Request& req, httplib::Response& res) {
+        std::string code = req.get_param_value("code");
+        std::string authkey = req.get_param_value("authkey");
+        std::string selection = req.get_param_value("selection");
+
+        if (multiplayer.find(code) == multiplayer.end())
+        {
+            res.status = 404;
+            res.set_content("Match not found", "text/plain");
+            return;
+        }
+
+
+        MultiplayerState stats = multiplayer[code];
+        std::string username = stats.userAuth[authkey];
+
+        if (!(username == stats.host))
+        {
+            res.status = 401;
+            res.set_content("Player is not host!", "text/plain");
+        }
+
+        std::thread t(roundworker, std::ref(multiplayer), code);
+
+        t.join();
+
+
+        res.set_content(code, "text/plain");
+        });
+
 
     http.listen("0.0.0.0", 8080);
 

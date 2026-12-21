@@ -2,6 +2,7 @@
   "EMQ": {
     "name": "Easy Math Quiz",
     "description": "The easiest math quiz you'll ever see :D",
+    "img": "/img/emq.png",
     "quiz": [
       {
         "question": "What is 1+1?",
@@ -9,9 +10,9 @@
         "correct": 4
       },
       {
-        "question": "What is 3*2²",
-        "answers": [ "6", "36", "12", "1" ],
-        "correct": 3
+        "question": "What is 3+2²",
+        "answers": [ "6", "36", "12", "7" ],
+        "correct": 4
       },
       {
         "question": "Did Alex Newton invent Math?",
@@ -26,7 +27,49 @@
       {
         "question": "Whats 3/3*3/3-1",
         "answers": [ "0", "1", "3", "6" ],
+        "correct": 1
+      },
+      {
+        "question": "If x*2-3 is 19, what is x",
+        "answers": [ "8", "3", "11", "10" ],
+        "correct": 1
+      },
+      {
+        "question": "Whats 1+2+3+4+5+6+7+8+9²",
+        "answers": [ "117", "45", "54", "96" ],
+        "correct": 1
+      }
+    ]
+  },
+  "EMQ2": {
+    "name": "Placeholder",
+    "description": "The easiest math quiz you'll ever see :D",
+    "img": "/img/emq.jpg",
+    "quiz": [
+      {
+        "question": "What is 1+1?",
+        "answers": [ "11", "3", "50", "2" ],
+        "correct": 4
+      },
+      {
+        "question": "What is 3+2²",
+        "answers": [ "6", "36", "12", "7" ],
+        "correct": 4
+      },
+      {
+        "question": "Did Alex Newton invent Math?",
+        "answers": [ "Yes", "No" ],
         "correct": 2
+      },
+      {
+        "question": "Did Nura Mort invent the Physics side of Math?",
+        "answers": [ "Yes", "No" ],
+        "correct": 2
+      },
+      {
+        "question": "Whats 3/3*3/3-1",
+        "answers": [ "0", "1", "3", "6" ],
+        "correct": 1
       },
       {
         "question": "If x*2-3 is 19, what is x",
