@@ -14,10 +14,10 @@ using json = nlohmann::json;
 
 class Avatars {
 public:
-    std::string hat;
-    std::string eyes;
-    std::string mouth;
-    std::string color;
+    int hat;
+    int eyes;
+    int mouth;
+    int color;
 };
 
 class MultiplayerState {
@@ -194,10 +194,10 @@ int main()
         std::string username   = request["username"].get<std::string>();
         
         Avatars skin           = Avatars();
-        skin.hat               = request["hat"].get<std::string>();
-        skin.eyes              = request["eyes"].get<std::string>();
-        skin.mouth             = request["mouth"].get<std::string>();
-        skin.color             = request["color"].get<std::string>();
+        skin.hat               = request["hat"].get<int>();
+        skin.eyes              = request["eyes"].get<int>();
+        skin.mouth             = request["mouth"].get<int>();
+        skin.color             = request["color"].get<int>();
 
         MultiplayerState state = multiplayer[request["code"].get<std::string>()];
 
