@@ -175,7 +175,8 @@ int main()
         
         MultiplayerState state = MultiplayerState();
         state.Quiz = name;
-
+        
+        multiplayer[code] = state;
 
         res.set_content(code, "text/plain");
         });
