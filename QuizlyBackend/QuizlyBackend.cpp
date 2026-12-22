@@ -176,7 +176,6 @@ int main()
         
         MultiplayerState state = MultiplayerState();
         state.Quiz = name;
-        state.timePerQuestion = request["tpq"].get<int>();
 
 
         res.set_content(code, "text/plain");
