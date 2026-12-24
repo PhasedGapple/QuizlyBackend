@@ -403,9 +403,12 @@ int main()
         json rspon = json::array();
 
         for (const auto& question : jquiz["quiz"]) {
-            std::string q = question["question"];
+            json info;
 
-            rspon.push_back(q);
+            info["question"] = question["question"];
+            info["answers"] = question["question"]["answers"];
+
+            rspon.push_back(info);
         }
 
         res.set_content(rspon.dump(), "application/json");
