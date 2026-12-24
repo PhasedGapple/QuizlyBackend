@@ -71,9 +71,9 @@ void roundworker(std::unordered_map<std::string, MultiplayerState>& multiplayer,
             break;
     }
 
-    for (int i = 0; i > multiplayer[code].rounds; i++) // basically a loop of all rounds
+    for (int i = 0; i < multiplayer[code].rounds; i++) // basically a loop of all rounds
     {
-        for (int i = 0; i > multiplayer[code].timePerQuestion; i++)
+        for (int i = 0; i < multiplayer[code].timePerQuestion; i++)
         {
             std::this_thread::sleep_for(std::chrono::seconds(1));
             multiplayer[code].secondsLeft = i - multiplayer[code].timePerQuestion;
@@ -367,12 +367,15 @@ int main()
 
 
         MultiplayerState stats = multiplayer[code];
+        multiplayer[code].gameStarted = true;
+
         std::string username = stats.userAuth[authkey];
 
         if (!(username == stats.host))
         {
             res.status = 401;
             res.set_content("Player is not host!", "text/plain");
+            return;
         }
 
         std::thread t(roundworker, std::ref(multiplayer), code);
