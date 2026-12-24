@@ -377,7 +377,7 @@ int main()
 
         std::thread t(roundworker, std::ref(multiplayer), code);
 
-        t.join();
+        t.detach();
 
 
         res.set_content(code, "text/plain");
