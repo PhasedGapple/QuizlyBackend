@@ -406,7 +406,7 @@ int main()
             json info;
 
             info["question"] = question["question"];
-            info["answers"] = question["question"]["answers"];
+            info["answers"] = question["answers"];
 
             rspon.push_back(info);
         }
