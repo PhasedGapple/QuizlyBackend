@@ -353,8 +353,10 @@ int main()
         });
 
     http.Post("/api/v1/quizzes/start", [jrepos, &multiplayer](const httplib::Request& req, httplib::Response& res) {
-        std::string code = req.get_param_value("code");
-        std::string authkey = req.get_param_value("authkey");
+        json request = json::parse(req.body);
+
+        std::string code = request["code"].get<std::string>();
+        std::string authkey = request["authkey"].get<std::string>();
 
         if (multiplayer.find(code) == multiplayer.end())
         {
