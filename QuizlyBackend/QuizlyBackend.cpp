@@ -230,7 +230,7 @@ int main()
         json data = json::array();
 
         for (const auto& [name, avatar] : multiplayer[code].skins) {
-            data.push_back(name);
+            data.push_back({ { "name", name },{ "avatar",{ { "hat", avatar.hat },{ "color", avatar.color },{ "eyes", avatar.eyes },{ "mouth", avatar.mouth } } } });
         }
 
         res.set_content(data.dump(), "application/json");
@@ -355,7 +355,6 @@ int main()
     http.Post("/api/v1/quizzes/start", [jrepos, &multiplayer](const httplib::Request& req, httplib::Response& res) {
         std::string code = req.get_param_value("code");
         std::string authkey = req.get_param_value("authkey");
-        std::string selection = req.get_param_value("selection");
 
         if (multiplayer.find(code) == multiplayer.end())
         {
@@ -380,6 +379,31 @@ int main()
 
 
         res.set_content(code, "text/plain");
+        });
+
+    http.Get("/api/v1/quizzes/getquestions", [jrepos, &multiplayer](const httplib::Request& req, httplib::Response& res) {
+        std::string code = req.get_param_value("code");
+
+        if (multiplayer.find(code) == multiplayer.end())
+        {
+            res.status = 404;
+            res.set_content("Match not found", "text/plain");
+            return;
+        }
+
+        MultiplayerState stats = multiplayer[code];
+        std::string quiz = stats.Quiz;
+
+        json jquiz = jrepos[quiz];
+        json rspon = json::array();
+
+        for (const auto& question : jquiz["quiz"]) {
+            std::string q = question["question"];
+
+            rspon.push_back(q);
+        }
+
+        res.set_content(rspon.dump(), "application/json");
         });
 
 
