@@ -75,7 +75,7 @@ void roundworker(std::unordered_map<std::string, MultiplayerState>& multiplayer,
 
     for (int i = 0; i < multiplayer[code].rounds; i++) // basically a loop of all rounds
     {
-        multiplayer[code].correctAnswer = quiz[i]["answer"];
+        multiplayer[code].correctAnswer = quiz["quiz"][i]["answer"].get<int>();
         for (int i = 0; i < multiplayer[code].timePerQuestion; i++)
         {
             std::this_thread::sleep_for(std::chrono::seconds(1));
