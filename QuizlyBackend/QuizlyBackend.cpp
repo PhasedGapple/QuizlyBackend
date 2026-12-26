@@ -73,13 +73,20 @@ void roundworker(std::unordered_map<std::string, MultiplayerState>& multiplayer,
 
     for (int i = 0; i < multiplayer[code].rounds; i++) // basically a loop of all rounds
     {
+        for (auto& [username, voted] : multiplayer[code].voted) {
+            voted = false;
+        }
         for (int i = 0; i < multiplayer[code].timePerQuestion; i++)
         {
             std::this_thread::sleep_for(std::chrono::seconds(1));
-            multiplayer[code].secondsLeft = i - multiplayer[code].timePerQuestion;
+            multiplayer[code].secondsLeft = multiplayer[code].timePerQuestion - i - 1;
         }
 
         std::this_thread::sleep_for(std::chrono::seconds(6)); // leaderboard will be displayed - that part is handled by the main thread.
+
+        for (auto& [username, voted] : multiplayer[code].voted) {
+            voted = false;
+        }
     }
 
     // honestly, this thread is only used for counting and resetting lol
@@ -175,6 +182,7 @@ int main()
         
         MultiplayerState state = MultiplayerState();
         state.Quiz = name;
+        state.rounds = jrepo["quiz"].size();
         
         multiplayer[code] = state;
 
@@ -317,10 +325,10 @@ int main()
             return;
         }
 
-        MultiplayerState stats = multiplayer[code];
-        std::vector<std::pair<std::string, int>> leaderboard = stats.leaderboard;
-        std::string username   = stats.userAuth[authkey];
-        int vote               = std::stoi(selection);
+        MultiplayerState& stats = multiplayer[code];
+        auto& leaderboard       = stats.leaderboard;
+        std::string username    = stats.userAuth[authkey];
+        int vote                = std::stoi(selection);
         
         if (stats.voted[username])
         {
