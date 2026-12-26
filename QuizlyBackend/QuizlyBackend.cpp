@@ -415,9 +415,8 @@ int main()
         });
 
 
-    http.listen("0.0.0.0", 8080);
-
     std::cout << "Running server on 0.0.0.0:8080\n";
+    http.listen("0.0.0.0", 8080);
 
     return 1;
 }
