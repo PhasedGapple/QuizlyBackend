@@ -60,6 +60,8 @@ void roundworker(std::unordered_map<std::string, MultiplayerState>& multiplayer,
     );
     json jrepos = json::parse(repos);
 
+    json quiz = jrepos[multiplayer[code].Quiz];
+
     while (true)
     {
         std::this_thread::sleep_for(std::chrono::seconds(1));
@@ -73,9 +75,7 @@ void roundworker(std::unordered_map<std::string, MultiplayerState>& multiplayer,
 
     for (int i = 0; i < multiplayer[code].rounds; i++) // basically a loop of all rounds
     {
-        for (auto& [username, voted] : multiplayer[code].voted) {
-            voted = false;
-        }
+        multiplayer[code].correctAnswer = quiz[i]["answer"];
         for (int i = 0; i < multiplayer[code].timePerQuestion; i++)
         {
             std::this_thread::sleep_for(std::chrono::seconds(1));
