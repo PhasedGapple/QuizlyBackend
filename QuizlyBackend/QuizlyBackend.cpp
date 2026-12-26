@@ -30,7 +30,7 @@ public:
     std::vector<std::pair<std::string, int>>     leaderboard;
     bool                                         inQuestion;
     int                                          secondsLeft;
-    int                                          timePerQuestion = 15;
+    int                                          timePerQuestion = 10;
     std::unordered_map<std::string, bool>        voted;
     std::string                                  question;
     json                                         answers;
