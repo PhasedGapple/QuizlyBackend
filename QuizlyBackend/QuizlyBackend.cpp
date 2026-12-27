@@ -45,6 +45,7 @@ MultiplayerState addUser(MultiplayerState state, Avatars avatar, std::string aut
     state.skins[username]   = avatar;
 
     state.leaderboard.push_back({ username, 0 });
+    state.voted[username] = false;
 
     return state;
 }
@@ -75,14 +76,12 @@ void roundworker(std::unordered_map<std::string, MultiplayerState>& multiplayer,
 
     for (int i = 0; i < multiplayer[code].rounds; i++) // basically a loop of all rounds
     {
-        multiplayer[code].correctAnswer = quiz["quiz"][i]["answer"].get<int>();
+        multiplayer[code].correctAnswer = quiz["quiz"][i]["correct"].get<int>();
         for (int i = 0; i < multiplayer[code].timePerQuestion; i++)
         {
             std::this_thread::sleep_for(std::chrono::seconds(1));
             multiplayer[code].secondsLeft = multiplayer[code].timePerQuestion - i - 1;
         }
-
-        std::this_thread::sleep_for(std::chrono::seconds(6)); // leaderboard will be displayed - that part is handled by the main thread.
 
         for (auto& [username, voted] : multiplayer[code].voted) {
             voted = false;
@@ -262,7 +261,7 @@ int main()
         std::string round                                    = std::to_string(stats.currentQuestion);
         std::string seconds                                  = std::to_string(stats.secondsLeft);
         std::vector<std::pair<std::string, int>> leaderboard = stats.leaderboard;
-        std::string points;
+        int points;
 
         auto it = std::find_if(
             leaderboard.begin(),
@@ -422,6 +421,21 @@ int main()
         res.set_content(rspon.dump(), "application/json");
         });
 
+    http.Get("/api/v1/quizzes/status", [repos, &multiplayer](const httplib::Request& req, httplib::Response& res) {
+        std::string code = req.get_param_value("code");
+
+        if (multiplayer.find(code) == multiplayer.end())
+        {
+            res.status = 404;
+            res.set_content("Match not found", "text/plain");
+            return;
+        }
+
+        MultiplayerState stats = multiplayer[code];
+        std::string status = std::to_string(stats.inQuestion);
+
+        res.set_content(status, "text/plain");
+        });
 
     std::cout << "Running server on 0.0.0.0:8080\n";
     http.listen("0.0.0.0", 8080);
