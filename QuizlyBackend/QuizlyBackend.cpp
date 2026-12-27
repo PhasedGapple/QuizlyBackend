@@ -432,7 +432,7 @@ int main()
         }
 
         MultiplayerState stats = multiplayer[code];
-        std::string status = std::to_string(stats.inQuestion);
+        std::string status = std::to_string(stats.gameStarted);
 
         res.set_content(status, "text/plain");
         });
