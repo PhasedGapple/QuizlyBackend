@@ -102,5 +102,79 @@
         "correct": 1
       }
     ]
+  },
+  "FitG": {
+    "name": "Fill in the Gaps",
+    "description": "In this quiz, you are supposed to fill in the gaps.",
+    "img": "/img/fitg.jpg",
+    "quiz": [
+      {
+        "question": "1 + 1 = _",
+        "answers": [ "1", "2", "3", "4" ],
+        "correct": 2
+      },
+      {
+        "question": "I usually _____ before going to school.",
+        "answers": [ "eat", "drink", "do a backflip", "consider not going to school even when i am considering to go to school" ],
+        "correct": 1
+      },
+      {
+        "question": "I ____ going to school today",
+        "answers": [ "aint", "am" ],
+        "correct": 2
+      },
+      {
+        "question": "We will, we will ____ you",
+        "answers": [ "see", "Thunder", "Rock" ],
+        "correct": 3
+      },
+      {
+        "question": "Quizly's Backend is made in _____ language called C++",
+        "answers": [ "our", "its own", "a" ],
+        "correct": 3
+      },
+      {
+        "question": "Free point, just vote 'I want a free point'",
+        "answers": [ "I want a free point", "Keep your points" ],
+        "correct": 1
+      }
+    ]
+  },
+  "WG": {
+    "name": "Wrong Grammar!",
+    "description": "In this quiz, you are supposed to decide if a grammar is right or wrong.",
+    "img": "/img/wg.jpg",
+    "quiz": [
+      {
+        "question": "You arent on planet earth.",
+        "answers": [ "Yes", "No" ],
+        "correct": 2
+      },
+      {
+        "question": "I will call you back.",
+        "answers": [ "Yes", "No" ],
+        "correct": 1
+      },
+      {
+        "question": "I'm eating a Kebab right now.",
+        "answers": [ "Yes", "No" ],
+        "correct": 1
+      },
+      {
+        "question": "what are you doing right now?",
+        "answers": [ "Yes", "No" ],
+        "correct": 2
+      },
+      {
+        "question": "Hey*",
+        "answers": [ "Yes", "No" ],
+        "correct": 2
+      },
+      {
+        "question": "Free point, just vote 'I want a free point'",
+        "answers": [ "I want a free point", "Keep your points" ],
+        "correct": 1
+      }
+    ]
   }
 }
