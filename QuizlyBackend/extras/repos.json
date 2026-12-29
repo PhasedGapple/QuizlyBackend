@@ -44,7 +44,7 @@
   "TAC": {
     "name": "The Atlas Challenge",
     "description": "Do YOU know stuff from around the globe?",
-    "img": "/img/tac.jpg",
+    "img": "/img/tac.png",
     "quiz": [
       {
         "question": "What is the tallest mountain in the world?",
@@ -106,7 +106,7 @@
   "FitG": {
     "name": "Fill in the Gaps",
     "description": "In this quiz, you are supposed to fill in the gaps.",
-    "img": "/img/fitg.jpg",
+    "img": "/img/fitg.png",
     "quiz": [
       {
         "question": "1 + 1 = _",
@@ -143,7 +143,7 @@
   "WG": {
     "name": "Wrong Grammar!",
     "description": "In this quiz, you are supposed to decide if a grammar is right or wrong.",
-    "img": "/img/wg.jpg",
+    "img": "/img/wg.png",
     "quiz": [
       {
         "question": "You arent on planet earth.",
